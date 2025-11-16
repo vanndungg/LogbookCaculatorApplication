@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Logbook Calculator</string>
+    <string name="error_divide_by_zero">Error: Cannot divide by zero</string>
+</resources>

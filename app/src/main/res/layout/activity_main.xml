@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context=".MainActivity">
+
+    <TextView
+        android:id="@+id/tvDisplay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="#EEE"
+        android:gravity="end"
+        android:padding="20dp"
+        android:text="0"
+        android:textSize="48sp" />
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="4"
+        android:rowCount="4">
+
+        <Button
+            android:text="7"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="8"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="9"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="/"
+            android:onClick="onOperatorClick"
+            style="@style/CalculatorButton.Operator" />
+
+        <Button
+            android:text="4"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="5"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="6"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="*"
+            android:onClick="onOperatorClick"
+            style="@style/CalculatorButton.Operator" />
+
+        <Button
+            android:text="1"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="2"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="3"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="-"
+            android:onClick="onOperatorClick"
+            style="@style/CalculatorButton.Operator" />
+
+        <Button
+            android:text="C"
+            android:onClick="onClearClick"
+            style="@style/CalculatorButton.Clear" />
+        <Button
+            android:text="0"
+            android:onClick="onNumberClick"
+            style="@style/CalculatorButton" />
+        <Button
+            android:text="="
+            android:onClick="onEqualsClick"
+            style="@style/CalculatorButton.Operator" />
+        <Button
+            android:text="+"
+            android:onClick="onOperatorClick"
+            style="@style/CalculatorButton.Operator" />
+
+    </GridLayout>
+</LinearLayout>
