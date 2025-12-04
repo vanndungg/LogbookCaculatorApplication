@@ -4,91 +4,131 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import java.text.DecimalFormat;
 
 public class MainActivity extends AppCompatActivity {
+
     private TextView tvDisplay;
-    private String currentInput = ""; // Chuỗi số đang nhập
-    private String operator = "";     // Toán tử (+, -, *, /)
-    private double operand1 = 0;      // Số hạng thứ nhất
+    private String currentInput = "";
+    private String operator = "";
+    private double firstOperand = 0;
+    private boolean isNewCalculation = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
         tvDisplay = findViewById(R.id.tvDisplay);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.tvDisplay), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+        setupListeners();
+    }
+
+    private void setupListeners() {
+        int[] numberIds = {
+                R.id.btn0, R.id.btn1, R.id.btn2, R.id.btn3, R.id.btn4,
+                R.id.btn5, R.id.btn6, R.id.btn7, R.id.btn8, R.id.btn9
+        };
+
+        View.OnClickListener numberListener = view -> {
+            Button btn = (Button) view;
+            if (isNewCalculation) {
+                currentInput = "";
+                isNewCalculation = false;
+            }
+            currentInput += btn.getText().toString();
+            updateDisplay(currentInput);
+        };
+
+        for (int id : numberIds) {
+            findViewById(id).setOnClickListener(numberListener);
+        }
+
+        findViewById(R.id.btnDot).setOnClickListener(v -> {
+            if (isNewCalculation) {
+                currentInput = "0.";
+                isNewCalculation = false;
+            } else if (!currentInput.contains(".")) {
+                currentInput += ".";
+            }
+            updateDisplay(currentInput);
+        });
+
+        View.OnClickListener opListener = view -> {
+            Button btn = (Button) view;
+            if (!currentInput.isEmpty()) {
+                firstOperand = Double.parseDouble(currentInput);
+            }
+            operator = btn.getText().toString();
+            isNewCalculation = true;
+        };
+
+        findViewById(R.id.btnAdd).setOnClickListener(opListener);
+        findViewById(R.id.btnSub).setOnClickListener(opListener);
+        findViewById(R.id.btnMul).setOnClickListener(opListener);
+        findViewById(R.id.btnDiv).setOnClickListener(opListener);
+
+        findViewById(R.id.btnEqual).setOnClickListener(v -> calculateResult());
+
+        findViewById(R.id.btnC).setOnClickListener(v -> {
+            currentInput = "";
+            operator = "";
+            firstOperand = 0;
+            isNewCalculation = true;
+            updateDisplay("0");
+        });
+
+        findViewById(R.id.btnDel).setOnClickListener(v -> {
+            if (!currentInput.isEmpty() && !isNewCalculation) {
+                currentInput = currentInput.substring(0, currentInput.length() - 1);
+                updateDisplay(currentInput.isEmpty() ? "0" : currentInput);
+            }
+        });
+
+        findViewById(R.id.btnPercent).setOnClickListener(v -> {
+            if (!currentInput.isEmpty()) {
+                double value = Double.parseDouble(currentInput);
+                value = value / 100;
+                currentInput = String.valueOf(value);
+                updateDisplay(formatResult(value));
+                isNewCalculation = true;
+            }
         });
     }
-    public void onNumberClick(View view) {
-        Button button = (Button) view;
-        currentInput += button.getText().toString();
-        tvDisplay.setText(currentInput);
-    }
-    public void onOperatorClick(View view) {
-        // Nếu chuỗi nhập không rỗng, lưu nó là số hạng 1
-        if (!currentInput.isEmpty()) {
-            operand1 = Double.parseDouble(currentInput);
-        }
 
-        Button button = (Button) view;
-        operator = button.getText().toString();
-        currentInput = ""; // Reset chuỗi nhập để chuẩn bị cho số hạng 2
-    }
-
-    // Hàm này được gọi khi bấm nút C (Clear)
-    public void onClearClick(View view) {
-        currentInput = "";
-        operator = "";
-        operand1 = 0;
-        tvDisplay.setText("0");
-    }
-
-    // Hàm này được gọi khi bấm nút =
-    public void onEqualsClick(View view) {
-        // Kiểm tra valid input: Phải có toán tử và số hạng 2
-        if (operator.isEmpty() || currentInput.isEmpty()) {
-            return; // Không làm gì nếu chưa đủ thông tin
-        }
-
-        double operand2 = Double.parseDouble(currentInput);
+    private void calculateResult() {
+        if (operator.isEmpty() || currentInput.isEmpty()) return;
+        double secondOperand = Double.parseDouble(currentInput);
         double result = 0;
-
         switch (operator) {
-            case "+":
-                result = operand1 + operand2;
-                break;
-            case "-":
-                result = operand1 - operand2;
-                break;
-            case "*":
-                result = operand1 * operand2;
-                break;
+            case "+": result = firstOperand + secondOperand; break;
+            case "-": result = firstOperand - secondOperand; break;
+            case "*": result = firstOperand * secondOperand; break;
             case "/":
-                // --- KIỂM TRA INPUT HỢP LỆ ---
-                if (operand2 == 0) {
-                    tvDisplay.setText(getString(R.string.error_divide_by_zero)); // Lấy lỗi từ string.xml
-                    currentInput = "";
-                    operator = "";
-                    operand1 = 0;
+                if (secondOperand == 0) {
+                    updateDisplay("Error");
+                    isNewCalculation = true;
                     return;
                 }
-                result = operand1 / operand2;
+                result = firstOperand / secondOperand;
                 break;
         }
+        updateDisplay(formatResult(result));
+        currentInput = String.valueOf(result);
+        operator = "";
+        isNewCalculation = true;
+    }
 
-        // Hiển thị kết quả và lưu kết quả cho phép tính tiếp theo
-        tvDisplay.setText(String.valueOf(result));
-        currentInput = String.valueOf(result); // Kết quả trở thành số hạng 1 cho phép tính mới
-        operator = ""; // Reset toán tử
+    private void updateDisplay(String text) {
+        tvDisplay.setText(text);
+    }
+
+    private String formatResult(double val) {
+        if(val == (long) val) {
+            return String.format("%d", (long)val);
+        } else {
+            java.text.DecimalFormat formatter = new java.text.DecimalFormat("#.########");
+            return formatter.format(val);
+        }
     }
 }

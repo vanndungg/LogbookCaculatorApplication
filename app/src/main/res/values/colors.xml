@@ -3,4 +3,10 @@
     <color name="white">#FFFFFFFF</color>
     <color name="orange_operator">#FF9800</color>
     <color name="grey_clear">#BDBDBD</color>
+    <color name="bg_screen">#1E1E1E</color>
+    <color name="btn_number">#2D2D2D</color>
+    <color name="btn_operator">#FF9800</color>
+    <color name="btn_function">#A5A5A5</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_black">#000000</color>
 </resources>
